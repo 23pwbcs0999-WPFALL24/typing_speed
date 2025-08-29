@@ -1,180 +1,574 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Typing Speed Test</title>
-  <style>
-    body {
-      font-family: "Segoe UI", sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      min-height: 100vh;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      color: #fff;
-    }
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Typing Arena — Pro Typing Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#0f172a; --bg2:#0b1220; --glass: rgba(255,255,255,0.06);
+    --accent:#7c5cff; --accent-2:#2ee6b6; --muted:#9aa4bf;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:Inter, system-ui, Arial; color:#e6eef8;
+    background: radial-gradient(1200px 600px at 10% 10%, rgba(124,92,255,0.12), transparent),
+                linear-gradient(180deg,var(--bg1),var(--bg2));
+    display:flex; align-items:center; justify-content:center; padding:32px;
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  }
 
-    h1 { margin-bottom: 10px; }
+  .container{
+    width:100%; max-width:1100px; display:grid;
+    grid-template-columns: 1fr 420px; gap:28px;
+    align-items:start;
+  }
 
-    #sentence {
-      font-size: 20px;
-      background: #fff;
-      color: #333;
-      padding: 20px;
-      border-radius: 10px;
-      margin: 20px 0;
-      width: 600px;
-      text-align: center;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-    }
+  /* Card */
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    border-radius:var(--radius); padding:22px; box-shadow: 0 8px 40px rgba(2,6,23,0.6);
+    border: 1px solid rgba(255,255,255,0.04);
+  }
 
-    #inputBox {
-      width: 600px;
-      height: 120px;
-      font-size: 18px;
-      padding: 10px;
-      border-radius: 8px;
-      border: none;
-      outline: none;
-      resize: none;
-    }
+  header.title{
+    display:flex; gap:12px; align-items:center; margin-bottom:14px;
+  }
+  .logo{
+    width:46px; height:46px; border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex; align-items:center; justify-content:center; font-weight:700; color:white;
+    box-shadow: 0 6px 18px rgba(124,92,255,0.18), inset 0 -6px 20px rgba(0,0,0,0.15);
+  }
+  h1{font-size:18px; margin:0}
+  p.lead{margin:0; color:var(--muted); font-size:13px}
 
-    #stats { margin-top: 20px; font-size: 18px; }
+  /* Typing area */
+  .typing-area{margin-top:16px}
+  #passage{
+    width:100%; background:transparent; padding:22px; border-radius:12px;
+    border:1px dashed rgba(255,255,255,0.03); color:#dbe9ff;
+    font-size:18px; line-height:1.6; min-height:140px; user-select:none;
+    position:relative;
+  }
+  #passage span{white-space:pre-wrap}
+  #passage .correct{color:#9ef6d3}
+  #passage .incorrect{color:#ffb7b7; text-decoration: underline 1px rgba(255,183,183,0.18)}
+  #passage .cursor{display:inline-block; width:2px; height:1.2em; background:#fff; margin-left:1px; animation: blink 1s steps(2,end) infinite; vertical-align:bottom}
+  @keyframes blink{50%{opacity:0}}
 
-    button {
-      margin-top: 20px;
-      padding: 10px 20px;
-      font-size: 16px;
-      border: none;
-      border-radius: 8px;
-      background: #ff6b6b;
-      color: #fff;
-      cursor: pointer;
-      transition: 0.3s;
-    }
+  .controls{display:flex; gap:12px; margin-top:14px; flex-wrap:wrap}
+  .btn{
+    background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.04); padding:10px 14px; border-radius:10px; cursor:pointer;
+    color:#eaf3ff; font-weight:600; font-size:14px;
+  }
+  .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#041025; box-shadow: 0 6px 18px rgba(46,230,182,0.08)}
+  .btn.ghost{background:transparent; border:1px dashed rgba(255,255,255,0.03); color:var(--muted); font-weight:500}
 
-    button:hover { background: #ff4757; }
+  .stats{
+    display:flex; gap:18px; margin-top:18px; align-items:center; flex-wrap:wrap;
+  }
+  .stat{
+    background:var(--glass); padding:10px 12px; border-radius:10px; min-width:110px; text-align:center;
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .stat .num{font-size:20px; font-weight:700}
+  .stat .label{font-size:12px; color:var(--muted)}
 
-    .correct { color: green; }
-    .incorrect { color: red; }
-  </style>
+  /* Right column: controls, keyboard preview */
+  .side{
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .difficulty{display:flex; gap:8px; align-items:center}
+  .kbd-preview{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:10px; padding:14px;
+    border:1px solid rgba(255,255,255,0.03);
+  }
+  .kbd-row{display:flex; gap:8px; margin-bottom:8px}
+  .key{
+    background:rgba(255,255,255,0.02); padding:8px 10px; border-radius:8px; min-width:34px; text-align:center; font-size:13px; color:var(--muted);
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .key.active{background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#031d18; font-weight:700; box-shadow: 0 8px 24px rgba(124,92,255,0.08)}
+
+  footer.note{margin-top:8px; color:var(--muted); font-size:13px}
+
+  /* Responsive */
+  @media (max-width:980px){
+    .container{grid-template-columns: 1fr; padding:0}
+    .side{order:-1}
+  }
+
+  /* small flourish */
+  .progress-bar{height:8px; border-radius:999px; background:rgba(255,255,255,0.03); overflow:hidden}
+  .progress{height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); transition:width 220ms linear}
+</style>
 </head>
 <body>
-  <h1>Typing Speed Test ⌨️</h1>
-  <div id="sentence"></div>
-  <textarea id="inputBox" placeholder="Start typing here..." disabled></textarea>
-  <button id="startBtn">Start Test</button>
-  <div id="stats">
-    <p>⏱ Time: <span id="time">0</span>s</p>
-    <p>⚡ Words Per Min: <span id="wpm">0</span></p>
-    <p>🎯 Accuracy: <span id="accuracy">0</span>%</p>
+  <div class="container">
+    <div class="card">
+      <header class="title">
+        <div class="logo">TA</div>
+        <div>
+          <h1>Typing Arena</h1>
+          <p class="lead">A modern typing challenge — responsive, accurate, and fun.</p>
+        </div>
+      </header>
+
+      <div class="typing-area">
+        <div id="passage" aria-live="polite"></div>
+
+        <div class="controls">
+          <button id="start" class="btn primary">Start</button>
+          <button id="restart" class="btn">Restart</button>
+          <button id="next" class="btn ghost">Next Passage</button>
+          <div style="flex:1"></div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="progress-bar" aria-hidden="true">
+            <div class="progress" id="progress"></div>
+          </div>
+        </div>
+
+        <div class="stats" role="region" aria-label="typing statistics">
+          <div class="stat">
+            <div class="num" id="time">0s</div>
+            <div class="label">Time</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="wpm">0</div>
+            <div class="label">WPM</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="accuracy">0%</div>
+            <div class="label">Accuracy</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="mistakes">0</div>
+            <div class="label">Mistakes</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="note">Tip: Timer starts when you type the first character. Pasting is disabled for fairness.</footer>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Settings</strong>
+          <small style="color:var(--muted)">Adaptive</small>
+        </div>
+        <div style="margin-top:12px" class="difficulty">
+          <label style="font-size:13px;color:var(--muted)">Difficulty:</label>
+          <select id="difficulty" class="btn ghost" style="padding:8px;border-radius:8px;border-width:1px">
+            <option value="easy">Easy — short</option>
+            <option value="medium" selected>Medium — 2 lines</option>
+            <option value="hard">Hard — long & punctuation</option>
+          </select>
+        </div>
+        <div style="margin-top:12px">
+          <label style="font-size:13px;color:var(--muted)">Auto Next on Finish</label>
+          <div style="margin-top:8px">
+            <input type="checkbox" id="autoNext" checked /> <label for="autoNext" style="color:var(--muted)">Enable</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card kbd-preview" aria-hidden="true">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong>Keyboard Preview</strong>
+          <small style="color:var(--muted)">Highlighter</small>
+        </div>
+        <div class="kbd-row">
+          <div class="key" id="k-q">Q</div>
+          <div class="key" id="k-w">W</div>
+          <div class="key" id="k-e">E</div>
+          <div class="key" id="k-r">R</div>
+          <div class="key" id="k-t">T</div>
+          <div class="key" id="k-y">Y</div>
+        </div>
+        <div class="kbd-row">
+          <div class="key" id="k-a">A</div>
+          <div class="key" id="k-s">S</div>
+          <div class="key" id="k-d">D</div>
+          <div class="key" id="k-f">F</div>
+          <div class="key" id="k-g">G</div>
+          <div class="key" id="k-h">H</div>
+        </div>
+        <div class="kbd-row">
+          <div class="key" id="k-z">Z</div>
+          <div class="key" id="k-x">X</div>
+          <div class="key" id="k-c">C</div>
+          <div class="key" id="k-v">V</div>
+          <div class="key" id="k-b">B</div>
+          <div class="key" id="k-n">N</div>
+        </div>
+      </div>
+
+      <div class="card" style="text-align:center">
+        <strong>Leaderboard (local)</strong>
+        <div id="leaderboard" style="margin-top:10px;color:var(--muted);font-size:14px">No results yet</div>
+      </div>
+    </div>
   </div>
 
-  <script>
-const sentences = [
-  "The quick brown fox jumps over the lazy dog. Typing this sentence helps you warm up your fingers.",
-  "JavaScript powers the interactivity of modern websites. With practice, you can type faster and code more efficiently.",
-  "Learning to code opens doors to endless opportunities. Patience and consistency are the real keys to success.",
-  "Technology keeps evolving at a rapid pace. Staying curious and practicing daily helps you grow with it.",
-  "Typing fast requires focus and regular practice. Accuracy matters just as much as speed in the long run."
-];
+  <!-- Confetti canvas -->
+  <canvas id="confetti" style="position:fixed; left:0; top:0; pointer-events:none; width:100%; height:100%;"></canvas>
 
+<script>
+/* ========== Data (passages) ========== */
+const passages = {
+  easy: [
+    "Warm up your fingers with this quick line. Practice a little every day.",
+    "Focus and rhythm help you type faster and more accurately."
+  ],
+  medium: [
+    "Typing builds fluency. When you practice daily, small improvements add up quickly. Focus on accuracy and let speed come later.",
+    "Code, write, or type notes — whatever you prefer. Consistent practice trains muscle memory and reduces errors over time."
+  ],
+  hard: [
+    "Complex sentences with punctuation, numbers (e.g., 2025), and capital letters sharpen accuracy. Pay attention to commas, periods, and spacing.",
+    "Advanced passages combine short and long words, punctuation—like dashes—and multiple clauses to test rhythm and precision under pressure."
+  ]
+};
 
-    const sentenceEl = document.getElementById("sentence");
-    const inputBox = document.getElementById("inputBox");
-    const startBtn = document.getElementById("startBtn");
-    const timeEl = document.getElementById("time");
-    const wpmEl = document.getElementById("wpm");
-    const accuracyEl = document.getElementById("accuracy");
+/* ========== UI elements ========== */
+const passageEl = document.getElementById('passage');
+const startBtn = document.getElementById('start');
+const restartBtn = document.getElementById('restart');
+const nextBtn = document.getElementById('next');
+const timeEl = document.getElementById('time');
+const wpmEl = document.getElementById('wpm');
+const accEl = document.getElementById('accuracy');
+const mistakesEl = document.getElementById('mistakes');
+const progressEl = document.getElementById('progress');
+const difficultySelect = document.getElementById('difficulty');
+const autoNextCb = document.getElementById('autoNext');
+const leaderboardEl = document.getElementById('leaderboard');
+const confettiCanvas = document.getElementById('confetti');
 
-    let currentSentence = "";
-    let time = 0;
-    let timer = null;
-    let startedTyping = false;
+/* ========== State ========== */
+let current = '';
+let charSpans = [];
+let index = 0;
+let started = false;
+let startTime = 0;
+let timerInterval = null;
+let elapsedSeconds = 0;
+let mistakes = 0;
+let autoNext = true;
 
-    function loadSentence() {
-      currentSentence = sentences[Math.floor(Math.random() * sentences.length)];
-      sentenceEl.innerHTML = currentSentence
-        .split("")
-        .map(ch => `<span>${ch}</span>`)
-        .join("");
+/* ========== Helpers ========== */
+function pickPassage(){
+  const diff = difficultySelect.value;
+  const list = passages[diff] || passages.medium;
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function renderPassage(text){
+  passageEl.innerHTML = '';
+  current = text;
+  charSpans = [];
+  for(let ch of text.split('')){
+    const span = document.createElement('span');
+    span.textContent = ch;
+    passageEl.appendChild(span);
+    charSpans.push(span);
+  }
+  // place cursor
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  passageEl.appendChild(cursor);
+}
+
+function resetState(){
+  index = 0;
+  started = false;
+  clearInterval(timerInterval);
+  timerInterval = null;
+  elapsedSeconds = 0;
+  mistakes = 0;
+  timeEl.textContent = '0s';
+  wpmEl.textContent = '0';
+  accEl.textContent = '0%';
+  mistakesEl.textContent = '0';
+  progressEl.style.width = '0%';
+  removeKeyHighlights();
+}
+
+/* ========== Timer ========== */
+function startTimerIfNeeded(){
+  if(started) return;
+  started = true;
+  startTime = Date.now();
+  timerInterval = setInterval(()=>{
+    elapsedSeconds = Math.max(1, Math.round((Date.now() - startTime)/1000));
+    timeEl.textContent = elapsedSeconds + 's';
+    updateWPM();
+  }, 1000);
+}
+
+/* ========== WPM & accuracy ========== */
+function updateWPM(){
+  // standard: 5 chars = 1 word
+  const correctChars = countCorrectChars();
+  const words = correctChars / 5;
+  const minutes = Math.max( (elapsedSeconds || 1) / 60, 1/60 );
+  const wpm = Math.round(words / minutes);
+  wpmEl.textContent = wpm;
+  const accuracy = Math.round((correctChars / current.length) * 100) || 0;
+  accEl.textContent = accuracy + '%';
+  mistakesEl.textContent = mistakes;
+}
+
+function countCorrectChars(){
+  let c = 0;
+  for(let i=0;i<current.length;i++){
+    const span = charSpans[i];
+    if(span && span.classList.contains('correct')) c++;
+  }
+  return c;
+}
+
+/* ========== Input handling (global key listener) ========== */
+// We capture keystrokes globally so there's no separate input box — more immersive.
+window.addEventListener('keydown', (e)=>{
+  // ignore when not started or finished? We'll still allow Start to be triggered by typing
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+
+  // Prevent paste via ctrl+v
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='v'){ e.preventDefault(); return; }
+
+  // Start test automatically on first valid key
+  if(!started && e.key.length === 1){
+    startTimerIfNeeded();
+  }
+
+  // Handle Backspace
+  if(e.key === 'Backspace'){
+    e.preventDefault();
+    if(index>0){
+      index--;
+      const span = charSpans[index];
+      span.classList.remove('correct','incorrect');
+      updateProgress();
+      updateWPM();
+      unhighlightKey(e.key);
     }
+    return;
+  }
 
-    function startTest() {
-      loadSentence();
-      inputBox.value = "";
-      inputBox.disabled = false;
-      inputBox.focus();
-      time = 0;
-      startedTyping = false;
-      timeEl.textContent = "0";
-      wpmEl.textContent = "0";
-      accuracyEl.textContent = "0";
+  if(e.key === 'Tab' || e.key === 'Shift' || e.key === 'CapsLock' || e.key === 'Enter') {
+    // allow Enter to be typed if the passage contains newline (we didn't include newlines here)
+    // ignore these keys visually
+    return;
+  }
 
-      if (timer) clearInterval(timer);
-    }
+  if(e.key.length === 1){
+    e.preventDefault();
+    handleCharInput(e.key);
+    highlightKey(e.key);
+  }
+});
 
-    function startTimer() {
-      if (startedTyping) return;
-      startedTyping = true;
-      timer = setInterval(() => {
-        time++;
-        timeEl.textContent = time;
-      }, 1000);
-    }
+function handleCharInput(ch){
+  if(index >= current.length) return; // extra keystrokes ignored
+  const expected = current[index];
+  const span = charSpans[index];
+  if(ch === expected){
+    span.classList.add('correct');
+    span.classList.remove('incorrect');
+  } else {
+    span.classList.add('incorrect');
+    span.classList.remove('correct');
+    mistakes++;
+  }
+  index++;
+  updateProgress();
+  updateWPM();
 
-    function finishTest() {
-      clearInterval(timer);
-      inputBox.disabled = true;
+  // finished?
+  if(index === current.length){
+    finishTest();
+  }
+}
 
-      let typed = inputBox.value.trim();
-      let wordsTyped = typed.split(/\s+/).filter(w => w).length;
-      let wpm = Math.round((wordsTyped / time) * 60) || 0;
-      wpmEl.textContent = wpm;
+/* ========== Progress bar ========== */
+function updateProgress(){
+  const pct = Math.round((index / current.length) * 100);
+  progressEl.style.width = pct + '%';
+}
 
-      // accuracy check
-      let correctChars = 0;
-      let typedChars = typed.length;
-      let totalChars = currentSentence.length;
+/* ========== Finish behavior ========== */
+function finishTest(){
+  clearInterval(timerInterval);
+  // final update
+  elapsedSeconds = Math.max(1, Math.round((Date.now()-startTime)/1000));
+  timeEl.textContent = elapsedSeconds + 's';
+  updateWPM();
+  launchConfetti(120);
+  saveToLeaderboard({
+    wpm: parseInt(wpmEl.textContent,10),
+    accuracy: parseInt(accEl.textContent,10),
+    time: elapsedSeconds,
+    date: new Date().toLocaleString()
+  });
+  refreshLeaderboard();
+  if(autoNextCb.checked){
+    setTimeout(()=> loadNewPassage(), 1200);
+  }
+}
 
-      for (let i = 0; i < Math.min(typedChars, totalChars); i++) {
-        if (typed[i] === currentSentence[i]) correctChars++;
-      }
-      let accuracy = Math.round((correctChars / totalChars) * 100) || 0;
-      accuracyEl.textContent = accuracy;
-    }
+/* ========== Keyboard highlight (simple) ========== */
+function highlightKey(key){
+  const k = key.toLowerCase();
+  const id = 'k-' + k;
+  const el = document.getElementById(id);
+  if(el) el.classList.add('active');
+  setTimeout(()=>{ if(el) el.classList.remove('active'); }, 160);
+}
+function unhighlightKey(key){
+  const k = key.toLowerCase();
+  const id = 'k-' + k;
+  const el = document.getElementById(id);
+  if(el) el && el.classList.remove('active');
+}
+function removeKeyHighlights(){ document.querySelectorAll('.key.active').forEach(k=>k.classList.remove('active')); }
 
-    inputBox.addEventListener("input", () => {
-      startTimer(); // start only when typing begins
+/* ========== Leaderboard (localStorage) ========== */
+function saveToLeaderboard(result){
+  const raw = localStorage.getItem('ta_lb') || '[]';
+  const arr = JSON.parse(raw);
+  arr.push(result);
+  arr.sort((a,b)=> b.wpm - a.wpm);
+  localStorage.setItem('ta_lb', JSON.stringify(arr.slice(0,10)));
+}
+function refreshLeaderboard(){
+  const raw = localStorage.getItem('ta_lb') || '[]';
+  const arr = JSON.parse(raw);
+  if(!arr.length){ leaderboardEl.textContent = 'No results yet'; return; }
+  leaderboardEl.innerHTML = arr.map((r,i)=> `<div style="margin-bottom:6px"><strong>${i+1}. ${r.wpm} WPM</strong> • ${r.accuracy}% • ${r.time}s <div style="color:var(--muted);font-size:12px">${r.date}</div></div>`).join('');
+}
 
-      const arraySentence = sentenceEl.querySelectorAll("span");
-      const arrayValue = inputBox.value.split("");
+/* ========== Confetti (simple particle system) ========== */
+function launchConfetti(count=80){
+  const c = confettiCanvas;
+  const ctx = c.getContext('2d');
+  const DPR = window.devicePixelRatio || 1;
+  c.width = window.innerWidth * DPR;
+  c.height = window.innerHeight * DPR;
+  c.style.width = window.innerWidth + 'px';
+  c.style.height = window.innerHeight + 'px';
+  ctx.scale(DPR, DPR);
 
-      let allCorrect = true;
-      arraySentence.forEach((charSpan, index) => {
-        const char = arrayValue[index];
-        if (char == null) {
-          charSpan.classList.remove("correct", "incorrect");
-          allCorrect = false;
-        } else if (char === charSpan.textContent) {
-          charSpan.classList.add("correct");
-          charSpan.classList.remove("incorrect");
-        } else {
-          charSpan.classList.add("incorrect");
-          charSpan.classList.remove("correct");
-          allCorrect = false;
-        }
-      });
-
-      // ✅ Finish when sentence is fully typed (ignores trailing spaces)
-      if (arrayValue.join("") === currentSentence) {
-        finishTest();
-      }
+  const colors = ['#7c5cff','#2ee6b6','#ffd166','#ff7b7b','#7bdff6'];
+  const particles = [];
+  for(let i=0;i<count;i++){
+    particles.push({
+      x: window.innerWidth/2 + (Math.random()-0.5)*300,
+      y: window.innerHeight*0.35 + (Math.random()-0.5)*200,
+      vx: (Math.random()-0.5)*6,
+      vy: Math.random()*8 + 2,
+      size: Math.random()*6 + 4,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      rot: Math.random()*360,
+      dr: (Math.random()-0.5)*6
     });
+  }
+  let t=0;
+  function frame(){
+    t++;
+    ctx.clearRect(0,0,window.innerWidth, window.innerHeight);
+    particles.forEach(p=>{
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.12; // gravity
+      p.rot += p.dr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+      ctx.restore();
+    });
+    if(t < 160) requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,window.innerWidth, window.innerHeight);
+  }
+  frame();
+}
 
-    startBtn.addEventListener("click", startTest);
-  </script>
+/* ========== Load/controls ========== */
+function loadNewPassage(){
+  resetState();
+  const p = pickPassage();
+  renderPassage(p);
+  // show cursor at start
+  // set focus to body so key events work
+  document.body.focus();
+}
+
+startBtn.addEventListener('click', ()=>{
+  // if already running, ignore
+  if(started) return;
+  loadNewPassage();
+  // instruct user to type to begin timer
+});
+
+
+restartBtn.addEventListener('click', () => {
+  resetState();
+
+  // Clear visual markings
+  charSpans.forEach(s => s.classList.remove('correct','incorrect'));
+  progressEl.style.width = '0%';
+
+  // ✅ Re-render the same passage text fresh
+  renderPassage(current);
+
+  // Refocus body so keystrokes register
+  document.body.focus();
+});
+
+
+
+nextBtn.addEventListener('click', loadNewPassage);
+difficultySelect.addEventListener('change', loadNewPassage);
+autoNextCb.addEventListener('change', ()=> autoNext = autoNextCb.checked);
+
+/* disable right-click paste via context? we won't prevent context menu globally, but prevent paste event */
+window.addEventListener('paste', (e)=> { e.preventDefault(); });
+
+/* init */
+loadNewPassage();
+refreshLeaderboard();
+
+/* Make passage accessible: insert cursor element after rendering */
+function ensureCursor(){
+  // ensure there's always a cursor at current index
+  const existingCursor = passageEl.querySelector('.cursor');
+  if(existingCursor) existingCursor.remove();
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  // place after index-th char or at end
+  if(charSpans[index]){
+    passageEl.insertBefore(cursor, charSpans[index]);
+  } else {
+    passageEl.appendChild(cursor);
+  }
+}
+setInterval(ensureCursor, 120);
+
+/* Keep visual focus alive for keyboard users */
+document.body.tabIndex = 0;
+document.body.style.outline = 'none';
+document.body.addEventListener('mousedown', ()=> document.body.focus());
+</script>
 </body>
 </html>
